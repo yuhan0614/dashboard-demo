@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>藝文場館成效儀表板</title>
+<style>
+:root{--ink:#1c1b22;--ink2:#3b3946;--bg:#f3f2f6;--card:#fff;--ac:#d9472b;--ac2:#f6ddd6;--grey:#7c7a88;--line:#e8e6ee;--ok:#2e7d32;--bad:#c62828;--c1:#d9472b;--c2:#3d5a98;--c3:#e0a526;--c4:#4f9d8f;--c5:#8a63b8;--c6:#9aa0ad}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);font-size:13px}
+header{background:#17151c;color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px}
+header h1 em{font-style:normal;font-size:11px;background:var(--ac);border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:3px}
+.chip{display:inline-block;margin:3px;padding:4px 10px;border-radius:14px;background:var(--bg);font-weight:700;font-size:12px}
+.quote{font-size:11.5px;color:var(--ink2);background:var(--bg);border-radius:6px;padding:6px 9px;margin:4px 0}
+header .sub{font-size:11px;color:#b9b6c6;margin-top:2px}
+.seg{display:flex;background:#2a2733;border-radius:6px;overflow:hidden}
+.seg button{border:0;background:none;color:#d6d3e0;font:inherit;padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--ac);color:#fff;font-weight:700}
+nav{display:flex;gap:4px;padding:12px 20px 0;max-width:1320px;margin:0 auto;flex-wrap:wrap}
+nav .t{padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:700;color:var(--ink2);background:#e4e2ea}
+nav .t.on{background:var(--card);color:var(--ac)}
+main{padding:0 20px 28px;max-width:1320px;margin:0 auto}
+.page{background:var(--card);border-radius:0 10px 10px 10px;padding:16px;display:none}
+.page.on{display:block}
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:12px}
+.tile{background:var(--bg);border-radius:8px;padding:9px 11px;position:relative}
+.tile .k{font-size:11px;color:var(--grey)}
+.tile .v{font-size:19px;font-weight:800;margin-top:2px;white-space:nowrap}
+.tile .d{font-size:11px;font-weight:700}
+.tile .s{position:absolute;right:8px;top:7px;font-size:9.5px;color:var(--grey);background:#fff;border-radius:4px;padding:0 4px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.g2{display:grid;grid-template-columns:3fr 2fr;gap:12px}
+.g2e{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;min-width:0}
+.box h3{margin:0 0 4px;font-size:14px}
+.hint{font-size:11px;color:var(--grey);margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:right;color:var(--grey);font-weight:700;border-bottom:1px solid var(--line);padding:6px 5px;white-space:nowrap}
+td{border-bottom:1px solid #f1f0f5;padding:7px 5px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.l{text-align:left}
+tr.tot td{font-weight:800;background:#faf9fc}
+.bar{height:8px;border-radius:4px;background:var(--ac2);position:relative;min-width:60px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--ac)}
+.tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10.5px;font-weight:700;color:#fff}
+.tg{background:var(--ok)}.tr{background:var(--bad)}.ty{background:#c98a00}.tb{background:var(--c2)}.tx{background:var(--c6)}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--ink2);margin:4px 0 2px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.ins{border-left:4px solid var(--ac);background:#fff6f3;padding:8px 10px;border-radius:6px;margin-bottom:8px}
+.ins.b{border-color:var(--c2);background:#f2f5fb}
+.ins.y{border-color:var(--c3);background:#fffaee}
+.ins b{display:block;font-size:12.5px}.ins span{font-size:11.5px;color:var(--ink2)}
+.need{display:flex;gap:8px;align-items:center;background:#fffaee;border:1px dashed #e0c070;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:12px}
+.need b{color:#8a6100}
+.hm{display:grid;gap:3px;font-size:11px}
+.hm div{border-radius:4px;padding:7px 0;text-align:center;font-weight:700}
+.hm .h{background:none;color:var(--grey);font-weight:600}
+.hb{display:grid;grid-template-columns:120px 1fr 64px;gap:8px;align-items:center;margin:5px 0;font-size:12px}
+.hb .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .vl{text-align:right;font-weight:700}
+.stack{display:flex;height:16px;border-radius:4px;overflow:hidden}
+.stack i{display:block;height:100%}
+.persona{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fcfbfe}
+.persona .big{font-size:22px;font-weight:800;color:var(--ac)}
+.persona h4{margin:2px 0 6px;font-size:14px}
+.persona p{margin:3px 0;font-size:12px;color:var(--ink2)}
+.persona .act{margin-top:8px;font-size:11.5px;background:var(--bg);border-radius:6px;padding:6px 8px}
+.plat{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-bottom:8px}
+.plat i{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:11px}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.mini div{background:var(--bg);border-radius:6px;padding:6px 8px}
+.mini span{display:block;font-size:10.5px;color:var(--grey)}
+.mini b{font-size:15px}
+svg text{font-family:inherit}
+footer{text-align:center;font-size:11px;color:var(--grey);padding:4px 0 20px}
+@media (max-width:1100px){.tiles{grid-template-columns:repeat(4,1fr)}.g2,.g2e,.g3{grid-template-columns:1fr}}
+@media (max-width:640px){
+  header{position:static;padding:10px 12px}
+  nav{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px 0;position:sticky;top:0;z-index:5;background:var(--bg)}
+  nav .t{white-space:nowrap;padding:8px 12px}
+  main{padding:0 10px 24px}
+  .page{padding:10px;border-radius:0 0 10px 10px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile .v{font-size:16px}
+  .box{overflow-x:auto;padding:10px}
+  .hb{grid-template-columns:92px 1fr 56px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>藝文場館成效儀表板<em>DEMO</em></h1><div class="sub">示意資料｜GA4、社群（FB・IG・YT・LINE）、Google 搜尋每日 08:30 更新｜售票、會員資料每日匯入｜輿情每週更新</div></div>
+  <div class="seg" id="period"><button data-p="30" class="on">近 30 天</button><button data-p="90">近 90 天</button><button data-p="ytd">今年</button></div>
+</header>
+<nav id="tabs">
+  <div class="t on" data-t="ov">🎬 總覽</div>
+  <div class="t" data-t="prog">🎞️ 節目成效</div>
+  <div class="t" data-t="promo">📣 宣傳成效</div>
+  <div class="t" data-t="social">💬 社群</div>
+  <div class="t" data-t="buzz">🔎 口碑與搜尋</div>
+  <div class="t" data-t="aud">👥 觀眾輪廓</div>
+  <div class="t" data-t="mem">🎫 會員經營</div>
+</nav>
+<main>
+  <section class="page on" id="p-ov"></section>
+  <section class="page" id="p-prog"></section>
+  <section class="page" id="p-promo"></section>
+  <section class="page" id="p-social"></section>
+  <section class="page" id="p-buzz"></section>
+  <section class="page" id="p-aud"></section>
+  <section class="page" id="p-mem"></section>
+</main>
+<footer>頁面上的數字皆為 DEMO 假資料</footer>
+
+<script>
+const TODAY = new Date('2026-12-20T00:00:00+08:00');
+const C = {c1:'#d9472b',c2:'#3d5a98',c3:'#e0a526',c4:'#4f9d8f',c5:'#8a63b8',c6:'#9aa0ad'};
+
+let seed = 20261220;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const jit = (v, p) => v * (1 + (rnd() - .5) * 2 * p);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const pct = (n, d = 1) => (n * 100).toFixed(d) + '%';
+const money = n => 'NT$' + fmt(n);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dstr = d => `${d.getMonth() + 1}/${d.getDate()}`;
+const delta = (cur, prev, inv) => { const r = cur / prev - 1; const good = inv ? r < 0 : r >= 0; return `<span class="d ${good ? 'up' : 'down'}">${r >= 0 ? '▲' : '▼'} ${pct(Math.abs(r))}</span>`; };
+
+/* ---------- 每日假資料（全年一次產生，依期間切片） ---------- */
+const DAYS = [];
+for (let d = new Date('2026-01-01T00:00:00+08:00'); d <= TODAY; d = new Date(d.getTime() + 864e5)) {
+  const wd = d.getDay(), m = d.getMonth();
+  const closed = wd === 1;
+  const season = 1 + .18 * Math.sin((m - 3) / 12 * 2 * Math.PI) + (m === 11 ? .12 : 0) + (m === 6 || m === 7 ? .1 : 0);
+  const wk = [1.55, 0, .7, .75, .8, 1.05, 1.7][wd];
+  const tk = closed ? 0 : jit(330 * wk * season, .14);
+  const sess = jit(2300 * (wd === 0 || wd === 6 ? 1.15 : 1) * season, .12) * (closed ? .7 : 1);
+  DAYS.push({d: new Date(d), closed, tk, sess, click: sess * jit(.082, .1), lineAdd: jit(38 * season, .35), lineBlock: jit(9, .4), fbEng: jit(1450 * season, .3), ytView: jit(3100 * season, .25)});
+}
+let P = '30';
+const slice = p => { const n = p === 'ytd' ? DAYS.length : +p; return {cur: DAYS.slice(-n), prev: DAYS.slice(-2 * n, -n).length ? DAYS.slice(-2 * n, -n) : DAYS.slice(0, n)}; };
+const sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
+const scale = p => (p === 'ytd' ? DAYS.length : +p) / 30;
+
+/* ---------- 節目（影展）設定 ---------- */
+const SERIES = [
+  {n: '作者導演回顧專題', sc: 22, hall: '大廳', occ: .79, mem: .41, lead: 6.4, newR: .28, type: '作者電影'},
+  {n: '修復經典選映', sc: 28, hall: '大廳', occ: .66, mem: .52, lead: 4.3, newR: .22, type: '修復經典'},
+  {n: '冬季科幻特企', sc: 9, hall: '大廳', occ: .9, mem: .31, lead: 8.8, newR: .46, type: '類型片'},
+  {n: '亞洲類型片週', sc: 16, hall: '小廳', occ: .6, mem: .27, lead: 3.1, newR: .51, type: '類型片'},
+  {n: '紀錄片放映', sc: 14, hall: '小廳', occ: .48, mem: .37, lead: 2.6, newR: .33, type: '紀錄片'},
+  {n: '親子影院', sc: 12, hall: '大廳', occ: .74, mem: .21, lead: 5.2, newR: .58, type: '親子'},
+  {n: '實驗影像特映', sc: 8, hall: '小廳', occ: .42, mem: .46, lead: 2.2, newR: .19, type: '實驗影像'},
+];
+const SEATS = {'大廳': 300, '小廳': 120};
+const PRICE = .58 * 220 + .3 * 180 + .12 * 110;
+
+function seriesRows(p) {
+  const s = scale(p); seed = 7 + (p === 'ytd' ? 3 : +p);
+  return SERIES.map(x => {
+    const sc = Math.max(1, Math.round(x.sc * s * jit(1, .08)));
+    const occ = Math.min(.97, jit(x.occ, .05));
+    const tk = sc * SEATS[x.hall] * occ;
+    return {...x, sc, occ, tk, rev: tk * PRICE * jit(1, .03), mem: jit(x.mem, .05), lead: jit(x.lead, .06), newR: jit(x.newR, .06)};
+  });
+}
+
+/* ---------- SVG 小圖 ---------- */
+function lineChart(series, labels, o = {}) {
+  const W = 760, H = o.h || 200, L = 46, R = o.r2 ? 46 : 12, T = 14, B = 26;
+  const n = labels.length, iw = W - L - R, ih = H - T - B;
+  const max1 = Math.max(...series.filter(s => !s.r).flatMap(s => s.data)) * 1.1 || 1;
+  const max2 = o.r2 ? Math.max(...series.filter(s => s.r).flatMap(s => s.data)) * 1.1 : 1;
+  const x = i => L + (n === 1 ? iw / 2 : i / (n - 1) * iw);
+  const y = (v, r) => T + ih - v / (r ? max2 : max1) * ih;
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const yy = T + ih * k / 4; g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#eceaf1"/><text x="${L - 6}" y="${yy + 4}" font-size="10" fill="#8a8896" text-anchor="end">${fmt(max1 * (1 - k / 4))}</text>`; if (o.r2) g += `<text x="${W - R + 6}" y="${yy + 4}" font-size="10" fill="#8a8896">${o.r2fmt ? o.r2fmt(max2 * (1 - k / 4)) : fmt(max2 * (1 - k / 4))}</text>`; }
+  const step = Math.ceil(n / 8);
+  labels.forEach((lb, i) => { if ((i % step === 0 && n - 1 - i >= step * .6) || i === n - 1) g += `<text x="${x(i)}" y="${H - 8}" font-size="10" fill="#8a8896" text-anchor="middle">${lb}</text>`; });
+  series.forEach(s => {
+    if (s.bar) { const bw = Math.max(1.5, iw / n * .6); s.data.forEach((v, i) => { g += `<rect x="${x(i) - bw / 2}" y="${y(v, s.r)}" width="${bw}" height="${T + ih - y(v, s.r)}" fill="${s.c}" opacity=".85" rx="1"/>`; }); }
+    else g += `<polyline fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" points="${s.data.map((v, i) => `${x(i)},${y(v, s.r)}`).join(' ')}"/>`;
+  });
+  return `<div class="legend">${series.map(s => `<span><i style="background:${s.c}"></i>${s.name}</span>`).join('')}</div><svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+}
+const hbars = (rows, o = {}) => { const m = Math.max(...rows.map(r => r.v)); return rows.map(r => `<div class="hb"><span class="lb">${esc(r.l)}</span><div class="bar"><i style="width:${r.v / m * 100}%;background:${r.c || o.c || 'var(--ac)'}"></i></div><span class="vl">${o.f ? o.f(r.v) : fmt(r.v)}</span></div>`).join(''); };
+const tile = (k, v, d, s) => `<div class="tile">${s ? `<span class="s">${s}</span>` : ''}<div class="k">${k}</div><div class="v">${v}</div>${d || '<span class="d">&nbsp;</span>'}</div>`;
+const weekly = (arr, k) => { const out = []; for (let i = 0; i < arr.length; i += 7) { const ch = arr.slice(i, i + 7); out.push({l: dstr(ch[0].d), v: sum(ch, k)}); } return out; };
+
+/* ---------- 頁面 ---------- */
+function renderOverview() {
+  const {cur, prev} = slice(P), rows = seriesRows(P);
+  const tk = rows.reduce((s, r) => s + r.tk, 0), seats = rows.reduce((s, r) => s + r.sc * SEATS[r.hall], 0);
+  const curTk = sum(cur, 'tk'), f = tk / curTk;
+  cur.forEach(x => x.tkS = x.tk * f); prev.forEach(x => x.tkS = x.tk * f);
+  const ptk = sum(prev, 'tkS'), sess = sum(cur, 'sess'), clk = sum(cur, 'click');
+  const s = scale(P);
+  const useDaily = cur.length <= 90;
+  const series = useDaily ? cur.filter(x => !x.closed) : null;
+  const lab = useDaily ? series.map(x => dstr(x.d)) : weekly(cur, 'tkS').map(x => x.l);
+  const tkD = useDaily ? series.map(x => x.tkS) : weekly(cur, 'tkS').map(x => x.v);
+  const ssD = useDaily ? series.map(x => x.sess) : weekly(cur, 'sess').map(x => x.v);
+  const top = [...rows].sort((a, b) => b.occ - a.occ);
+  document.getElementById('p-ov').innerHTML = `
+  <div class="tiles">
+    ${tile('售票張數', fmt(tk), delta(tk, ptk), '售票')}
+    ${tile('票房', money(tk * PRICE), delta(tk * PRICE, ptk * PRICE), '售票')}
+    ${tile('平均上座率', pct(tk / seats), '<span class="d up">▲ 2.4 個百分點</span>', '售票')}
+    ${tile('官網工作階段', fmt(sess), delta(sess, sum(prev, 'sess')), 'GA4')}
+    ${tile('前往購票點擊', fmt(clk), delta(clk, sum(prev, 'click')), 'GA4')}
+    ${tile('社群互動數', fmt(sum(cur, 'fbEng') * 1.6), delta(sum(cur, 'fbEng'), sum(prev, 'fbEng')), '社群')}
+    ${tile('LINE 好友淨增', fmt(sum(cur, 'lineAdd') - sum(cur, 'lineBlock')), delta(sum(cur, 'lineAdd'), sum(prev, 'lineAdd')), 'LINE')}
+    ${tile('有效會員數', fmt(18640 + 120 * s), '<span class="d up">▲ ' + fmt(120 * s) + '</span>', '會員')}
+  </div>
+  <div class="g2">
+    <div class="box"><h3>售票與官網流量趨勢</h3><p class="hint">${useDaily ? '每日（週一休館不列）' : '每週'}；左軸售票張數、右軸官網工作階段</p>
+      ${lineChart([{name: '售票張數', data: tkD, c: C.c1, bar: true}, {name: '官網工作階段', data: ssD, c: C.c2, r: true}], lab, {h: 230, r2: true})}</div>
+    <div class="box"><h3>本期重點</h3><p class="hint">系統依資料自動標記，行銷組判斷後採取行動</p>
+      <div class="ins"><b>「${top[0].n}」上座率 ${pct(top[0].occ, 0)}，平均提前 ${top[0].lead.toFixed(1)} 天購票</b><span>開賣後一週內即接近完售，建議下一檔同類型節目增加場次或改排大廳。</span></div>
+      <div class="ins y"><b>「${top[top.length - 1].n}」上座率僅 ${pct(top[top.length - 1].occ, 0)}</b><span>會員票占比 ${pct(top[top.length - 1].mem, 0)}，以熟客為主；建議放映前 3 天加推 LINE 分眾訊息，並在社群補映後座談素材。</span></div>
+      <div class="ins b"><b>LINE 推播與電子報的購票點擊率最高（約 11–12%）</b><span>兩者都是已經關注我們的人；週末場次可提早到週三推播。</span></div>
+      <div class="ins b"><b>週末午場上座率接近 9 成</b><span>週三、四午場不到 40%，可評估改排紀錄片或學校包場。</span></div>
+    </div>
+  </div>
+  <div class="box"><h3>各節目一覽</h3><p class="hint">詳細分析請見「節目成效」</p>${seriesTable(rows, true)}</div>`;
+}
+
+function seriesTable(rows, compact) {
+  const tot = rows.reduce((a, r) => ({sc: a.sc + r.sc, tk: a.tk + r.tk, rev: a.rev + r.rev, seats: a.seats + r.sc * SEATS[r.hall], mt: a.mt + r.tk * r.mem}), {sc: 0, tk: 0, rev: 0, seats: 0, mt: 0});
+  const st = o => o >= .75 ? '<span class="tag tg">熱賣</span>' : o < .5 ? '<span class="tag tr">待加強</span>' : '<span class="tag tx">一般</span>';
+  return `<table><tr><th>節目</th><th>類型</th><th>廳別</th><th>場次</th><th>售票張數</th><th>票房</th><th style="text-align:left">上座率</th><th>會員票占比</th><th>平均提前購票</th>${compact ? '' : '<th>新觀眾占比</th>'}<th>狀態</th></tr>
+  ${[...rows].sort((a, b) => b.tk - a.tk).map(r => `<tr><td>${r.n}</td><td>${r.type}</td><td>${r.hall}</td><td>${r.sc}</td><td>${fmt(r.tk)}</td><td>${money(r.rev)}</td><td style="text-align:left"><div style="display:flex;gap:6px;align-items:center"><div class="bar" style="flex:1"><i style="width:${r.occ * 100}%"></i></div>${pct(r.occ, 0)}</div></td><td>${pct(r.mem, 0)}</td><td>${r.lead.toFixed(1)} 天</td>${compact ? '' : `<td>${pct(r.newR, 0)}</td>`}<td>${st(r.occ)}</td></tr>`).join('')}
+  <tr class="tot"><td>合計</td><td></td><td></td><td>${tot.sc}</td><td>${fmt(tot.tk)}</td><td>${money(tot.rev)}</td><td style="text-align:left">${pct(tot.tk / tot.seats, 0)}</td><td>${pct(tot.mt / tot.tk, 0)}</td><td></td>${compact ? '' : '<td></td>'}<td></td></tr></table>`;
+}
+
+function renderProgram() {
+  const rows = seriesRows(P);
+  seed = 99;
+  const days = ['週二', '週三', '週四', '週五', '週六', '週日'], times = ['11:00', '14:00', '16:30', '19:00'];
+  const base = [[.38, .55, .5, .62], [.32, .38, .45, .6], [.35, .4, .47, .63], [.42, .52, .6, .8], [.7, .91, .86, .84], [.68, .88, .8, .66]];
+  const col = v => `background:rgba(217,71,43,${(.1 + v * .85).toFixed(2)});color:${v > .6 ? '#fff' : '#1c1b22'}`;
+  let hm = `<div class="hm" style="grid-template-columns:48px repeat(${times.length},1fr)"><div class="h"></div>${times.map(t => `<div class="h">${t}</div>`).join('')}`;
+  days.forEach((d, i) => { hm += `<div class="h" style="text-align:left">${d}</div>` + times.map((t, j) => { const v = Math.min(.97, jit(base[i][j], .05)); return `<div style="${col(v)}">${pct(v, 0)}</div>`; }).join(''); });
+  hm += '</div>';
+  const lead = [{l: '當天', v: 14}, {l: '1–2 天前', v: 23}, {l: '3–6 天前', v: 29}, {l: '7–13 天前', v: 21}, {l: '14 天以上', v: 13}];
+  const curve = Array.from({length: 21}, (_, i) => i < 2 ? 22 - i * 4 : 6 + 9 * Math.exp(-((i - 17) ** 2) / 8) + 2 * Math.exp(-((i - 3) ** 2) / 3));
+  const byType = {}; rows.forEach(r => { byType[r.type] = byType[r.type] || {tk: 0, seats: 0}; byType[r.type].tk += r.tk; byType[r.type].seats += r.sc * SEATS[r.hall]; });
+  document.getElementById('p-prog').innerHTML = `
+  <div class="box"><h3>節目成效</h3><p class="hint">依售票系統場次報表（第一級資料即可產出）；新觀眾占比需第二級去識別化明細</p>${seriesTable(rows)}</div>
+  <div class="g2e">
+    <div class="box"><h3>時段 × 星期 上座率</h3><p class="hint">顏色越深上座率越高；用來調整排片時段與廳別</p>${hm}</div>
+    <div class="box"><h3>片型平均上座率</h3><p class="hint">同類型節目合併計算</p>${hbars(Object.entries(byType).map(([k, v]) => ({l: k, v: v.tk / v.seats})).sort((a, b) => b.v - a.v), {f: v => pct(v, 0)})}</div>
+  </div>
+  <div class="g2e">
+    <div class="box"><h3>購票時間分布</h3><p class="hint">觀眾在放映前多久購票（占售票張數）</p>${hbars(lead, {f: v => v + '%', c: C.c2})}
+      <div class="ins b" style="margin-top:10px"><b>過半觀眾在放映前一週內才買票</b><span>宣傳火力建議集中在開賣當週與放映前 3–6 天兩個時段。</span></div></div>
+    <div class="box"><h3>開賣後每日售票（單檔節目平均）</h3><p class="hint">開賣第 1–2 天是會員與熟客，放映前一週是第二波高峰</p>${lineChart([{name: '每日售票占比（%）', data: curve, c: C.c1, bar: true}], curve.map((_, i) => i === 0 ? '開賣日' : i === 20 ? '放映日' : 'D+' + i), {h: 190})}</div>
+  </div>`;
+}
+
+function renderPromo() {
+  const {cur} = slice(P), sess = sum(cur, 'sess');
+  seed = 31;
+  const ch = [
+    {n: 'Google 自然搜尋', w: .31, r: .071}, {n: '直接進站', w: .19, r: .088}, {n: 'Facebook 貼文', w: .14, r: .061}, {n: 'LINE 推播', w: .09, r: .124},
+    {n: 'Meta 廣告', w: .08, r: .043}, {n: 'Instagram', w: .07, r: .052}, {n: '電子報', w: .05, r: .109}, {n: 'Google Ads', w: .03, r: .066}, {n: 'YouTube', w: .02, r: .029}, {n: '其他', w: .02, r: .04},
+  ].map(c => ({...c, s: sess * jit(c.w, .06), r: jit(c.r, .05)}));
+  const posts = [
+    ['LINE', '12/12', '冬季科幻特企 開賣通知（分眾：類型片興趣）', 21400, .38, 2310],
+    ['FB', '12/05', '修復經典選映 預告：數位修復前後對比', 48200, .064, 1240],
+    ['IG', '12/08', 'Reels｜放映廳幕後：35mm 膠卷上機', 61500, .081, 980],
+    ['電子報', '12/01', '12 月節目總覽', 33800, .27, 920],
+    ['FB', '12/14', '作者導演回顧 映後座談精華', 27900, .052, 610],
+    ['YT', '12/03', '修復紀錄短片（3 分鐘）', 18700, .043, 420],
+    ['IG', '12/16', '限時動態｜本週末場次倒數', 22600, .036, 390],
+    ['LINE', '12/18', '週末親子影院提醒（全體好友）', 52300, .19, 360],
+  ];
+  const pc = {LINE: '#06c755', FB: '#1877f2', IG: '#d6249f', YT: '#ff0000', '電子報': '#7c7a88'};
+  document.getElementById('p-promo').innerHTML = `
+  <div class="tiles" style="grid-template-columns:repeat(4,1fr)">
+    ${tile('官網工作階段', fmt(sess), '', 'GA4')}${tile('前往購票點擊', fmt(sum(cur, 'click')), '', 'GA4')}${tile('購票點擊率', pct(sum(cur, 'click') / sess), '', 'GA4')}${tile('有加 UTM 的宣傳占比', '82%', '<span class="d up">▲ 從 35% 提升</span>', 'GA4')}
+  </div>
+  <div class="g2">
+    <div class="box"><h3>流量來源與購票點擊</h3><p class="hint">GA4 來源／媒介；購票點擊＝點擊前往售票系統的按鈕</p>
+      <table><tr><th>來源</th><th>工作階段</th><th style="text-align:left">購票點擊率</th><th>購票點擊</th></tr>
+      ${ch.map(c => `<tr><td>${c.n}</td><td>${fmt(c.s)}</td><td style="text-align:left"><div style="display:flex;gap:6px;align-items:center"><div class="bar" style="flex:1;max-width:120px"><i style="width:${c.r / .13 * 100}%"></i></div>${pct(c.r)}</div></td><td>${fmt(c.s * c.r)}</td></tr>`).join('')}</table></div>
+    <div class="box"><h3>購票點擊來源占比</h3><p class="hint">哪個管道真正帶人去買票</p>${hbars(ch.map(c => ({l: c.n, v: c.s * c.r})).sort((a, b) => b.v - a.v), {c: C.c2})}</div>
+  </div>
+  <div class="box"><h3>宣傳內容排行（依購票點擊）</h3><p class="hint">連結加上 UTM 後，每則貼文、推播、電子報都能對到購票點擊</p>
+    <table><tr><th>平台</th><th>日期</th><th style="text-align:left">內容</th><th>觸及／發送</th><th>互動率／開封率</th><th>購票點擊</th></tr>
+    ${posts.map(p => `<tr><td><span class="tag" style="background:${pc[p[0]]}">${p[0]}</span></td><td>${p[1]}</td><td class="l">${p[2]}</td><td>${fmt(p[3])}</td><td>${pct(p[4])}</td><td><b>${fmt(p[5])}</b></td></tr>`).join('')}</table></div>`;
+}
+
+function renderSocial() {
+  const {cur, prev} = slice(P);
+  const wk = weekly(cur, 'lineAdd'), wb = weekly(cur, 'lineBlock');
+  const lab = cur.length <= 30 ? cur.map(x => dstr(x.d)) : wk.map(x => x.l);
+  const add = cur.length <= 30 ? cur.map(x => x.lineAdd) : wk.map(x => x.v);
+  const blk = cur.length <= 30 ? cur.map(x => x.lineBlock) : wb.map(x => x.v);
+  const fbE = sum(cur, 'fbEng'), yt = sum(cur, 'ytView'), s = scale(P);
+  const plat = (c, t, n) => `<div class="plat"><i style="background:${c}">${t}</i>${n}</div>`;
+  document.getElementById('p-social').innerHTML = `
+  <div class="g3" style="grid-template-columns:repeat(4,1fr)">
+    <div class="box">${plat('#1877f2', 'f', 'Facebook 粉專')}<div class="mini"><div><span>粉絲數</span><b>86,420</b></div><div><span>貼文觸及</span><b>${fmt(fbE * 21)}</b></div><div><span>互動數</span><b>${fmt(fbE)}</b></div><div><span>互動率</span><b>4.8%</b></div></div></div>
+    <div class="box">${plat('#d6249f', 'IG', 'Instagram')}<div class="mini"><div><span>粉絲數</span><b>41,250</b></div><div><span>觸及</span><b>${fmt(fbE * 14)}</b></div><div><span>互動數</span><b>${fmt(fbE * .6)}</b></div><div><span>Reels 觀看</span><b>${fmt(fbE * 19)}</b></div></div></div>
+    <div class="box">${plat('#ff0000', '▶', 'YouTube 頻道')}<div class="mini"><div><span>訂閱數</span><b>24,830</b></div><div><span>觀看次數</span><b>${fmt(yt)}</b></div><div><span>觀看時數</span><b>${fmt(yt * .055)}</b></div><div><span>新增訂閱</span><b>${fmt(180 * s)}</b></div></div></div>
+    <div class="box">${plat('#06c755', 'L', 'LINE 官方帳號')}<div class="mini"><div><span>好友數</span><b>52,310</b></div><div><span>有效好友</span><b>44,870</b></div><div><span>封鎖率</span><b>14.2%</b></div><div><span>推播開封率</span><b>31.5%</b></div></div></div>
+  </div>
+  <div class="g2">
+    <div class="box"><h3>LINE 好友增加與封鎖</h3><p class="hint">${cur.length <= 30 ? '每日' : '每週'}；推播當天封鎖數會跳升，可用來檢查推播頻率</p>${lineChart([{name: '新增好友', data: add, c: '#06c755', bar: true}, {name: '封鎖', data: blk, c: C.c1}], lab, {h: 210})}</div>
+    <div class="box"><h3>LINE 好友輪廓</h3><p class="hint">LINE 官方提供的推估輪廓</p>
+      ${hbars([{l: '15–19 歲', v: 6}, {l: '20–24 歲', v: 17}, {l: '25–29 歲', v: 21}, {l: '30–34 歲', v: 18}, {l: '35–39 歲', v: 14}, {l: '40–49 歲', v: 15}, {l: '50 歲以上', v: 9}], {f: v => v + '%', c: '#06c755'})}
+      <div class="legend" style="margin-top:8px"><span><i style="background:${C.c1}"></i>女性 58%</span><span><i style="background:${C.c2}"></i>男性 39%</span><span><i style="background:${C.c6}"></i>未知 3%</span></div></div>
+  </div>
+  <div class="box"><h3>各平台內容類型成效</h3><p class="hint">依貼文標籤彙整，平均每則</p>
+    <table><tr><th>內容類型</th><th>則數</th><th>平均觸及</th><th>平均互動率</th><th>平均購票點擊</th><th>建議</th></tr>
+    <tr><td>開賣／場次通知</td><td>${fmt(18 * s)}</td><td>24,300</td><td>3.1%</td><td>612</td><td class="l">固定在開賣當天與放映前 3 天發</td></tr>
+    <tr><td>修復前後對比</td><td>${fmt(4 * s)}</td><td>46,800</td><td>6.7%</td><td>540</td><td class="l">觸及最好，適合當廣告素材</td></tr>
+    <tr><td>幕後／館藏故事</td><td>${fmt(7 * s)}</td><td>38,100</td><td>7.9%</td><td>210</td><td class="l">互動高但導購低，用來養粉</td></tr>
+    <tr><td>映後座談精華</td><td>${fmt(5 * s)}</td><td>19,600</td><td>5.2%</td><td>330</td><td class="l">下一場座談前重發可帶售票</td></tr>
+    <tr><td>會員權益宣傳</td><td>${fmt(3 * s)}</td><td>12,400</td><td>2.2%</td><td>95</td><td class="l">改用 LINE 分眾給非會員</td></tr></table></div>`;
+}
+
+function renderAudience() {
+  const rows = seriesRows(P);
+  const age = [{l: '18–24 歲', a: 16, m: 7}, {l: '25–34 歲', a: 31, m: 24}, {l: '35–44 歲', a: 22, m: 26}, {l: '45–54 歲', a: 14, m: 19}, {l: '55–64 歲', a: 10, m: 15}, {l: '65 歲以上', a: 7, m: 9}];
+  const area = [{l: '場館所在區', v: 23}, {l: '台北市', v: 21}, {l: '鄰近區 A', v: 12}, {l: '鄰近區 B', v: 9}, {l: '桃園市', v: 8}, {l: '新北其他區', v: 13}, {l: '其他縣市', v: 14}];
+  const seg = [
+    {n: '作者影迷', p: 18, f: 7.2, d: '25–44 歲、台北市為主', pref: '作者專題、實驗影像', a: '新專題開賣前 1 天優先通知，推進階會員'},
+    {n: '經典回味族', p: 22, f: 4.1, d: '45 歲以上、新北在地', pref: '修復經典、華語老片', a: '平日午場、電子報為主要管道'},
+    {n: '親子家庭', p: 15, f: 2.6, d: '30–44 歲、場館周邊 5 公里', pref: '親子影院、動畫', a: '週三推週末場次，搭配館內活動'},
+    {n: '類型片新客', p: 27, f: 1.3, d: '18–34 歲、首次購票多', pref: '科幻、恐怖、類型片週', a: 'Meta 廣告觸及＋看完後引導加 LINE'},
+    {n: '偶爾來一次', p: 18, f: 1.0, d: '分布廣、一年 1 場', pref: '話題片、特企', a: '大型特企時再喚回'},
+  ];
+  document.getElementById('p-aud').innerHTML = `
+  <div class="need">🔒 <span><b>示意頁：</b>需取得售票系統「去識別化購票明細」與會員資料後開放；目前畫面為示意。</span></div>
+  <div class="g2e">
+    <div class="box"><h3>年齡分布：購票觀眾 vs 會員</h3><p class="hint">會員年齡偏高，18–24 歲觀眾多但入會少</p>
+      <div class="legend"><span><i style="background:${C.c1}"></i>購票觀眾</span><span><i style="background:${C.c2}"></i>會員</span></div>
+      ${age.map(r => `<div class="hb"><span class="lb">${r.l}</span><div><div class="bar" style="margin-bottom:3px"><i style="width:${r.a / 31 * 100}%"></i></div><div class="bar" style="background:#e3e8f3"><i style="width:${r.m / 31 * 100}%;background:${C.c2}"></i></div></div><span class="vl" style="line-height:1.25">${r.a}%<br><span style="color:var(--c2)">${r.m}%</span></span></div>`).join('')}</div>
+    <div class="box"><h3>觀眾居住地區</h3><p class="hint">在地觀眾占近 6 成，適合做場館周邊的在地宣傳</p>${hbars(area, {f: v => v + '%'})}</div>
+  </div>
+  <div class="box"><h3>各節目新觀眾 vs 回頭客</h3><p class="hint">新觀眾＝本期之前從未在本館購票</p>
+    <div class="legend"><span><i style="background:${C.c1}"></i>新觀眾</span><span><i style="background:${C.c4}"></i>回頭客</span></div>
+    ${[...rows].sort((a, b) => b.newR - a.newR).map(r => `<div class="hb"><span class="lb">${r.n}</span><div class="stack"><i style="width:${r.newR * 100}%;background:${C.c1}"></i><i style="width:${(1 - r.newR) * 100}%;background:${C.c4}"></i></div><span class="vl">新 ${pct(r.newR, 0)}</span></div>`).join('')}</div>
+  <div class="box"><h3>觀眾分群</h3><p class="hint">依過去一年的購票紀錄分群，可直接用在 LINE 分眾與廣告受眾</p>
+    <div class="g3" style="grid-template-columns:repeat(5,1fr)">${seg.map(x => `<div class="persona"><div class="big">${x.p}%</div><h4>${x.n}</h4><p>年均 ${x.f} 場</p><p>${x.d}</p><p>偏好：${x.pref}</p><div class="act">👉 ${x.a}</div></div>`).join('')}</div></div>`;
+}
+
+function renderMember() {
+  const s = scale(P);
+  const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+  seed = 55;
+  const nw = months.map((_, i) => jit(620 + 140 * Math.sin(i / 2), .12)), ex = months.map(() => jit(430, .15));
+  const tier = [{l: '基本會員（1 年）', v: 15180, c: C.c1}, {l: '進階會員（5 年）', v: 3460 + Math.round(40 * s), c: C.c2}];
+  document.getElementById('p-mem').innerHTML = `
+  <div class="tiles">
+    ${tile('有效會員', fmt(18640 + 120 * s), '', '會員')}
+    ${tile('本期新入會', fmt(640 * s), '<span class="d up">▲ 8.2%</span>', '會員')}
+    ${tile('本期到期', fmt(450 * s), '', '會員')}
+    ${tile('續約率', '61.4%', '<span class="d down">▼ 3.1 個百分點</span>', '會員')}
+    ${tile('基本升進階', '4.8%', '<span class="d up">▲ 0.6 個百分點</span>', '會員')}
+    ${tile('兌換券使用率', '72.5%', '', '會員')}
+    ${tile('會員年均觀影', '5.3 場', '<span class="d">非會員 1.4 場</span>', '售票＋會員')}
+    ${tile('30 天內到期', fmt(512), '<span class="d down">需提醒</span>', '會員')}
+  </div>
+  <div class="g2">
+    <div class="box"><h3>每月新入會 vs 到期未續約</h3><p class="hint">今年 1–12 月</p>${lineChart([{name: '新入會', data: nw, c: C.c2, bar: true}, {name: '到期未續約', data: ex, c: C.c1}], months, {h: 210})}</div>
+    <div class="box"><h3>會員等級</h3><p class="hint">有效會員</p>${hbars(tier.map(t => ({l: t.l, v: t.v, c: t.c})))}
+      <h3 style="margin-top:14px">續約率 × 去年觀影場次</h3><p class="hint">一年看不到 2 場的會員，續約率掉到 3 成</p>
+      ${hbars([{l: '0–1 場', v: .29}, {l: '2–4 場', v: .58}, {l: '5–9 場', v: .79}, {l: '10 場以上', v: .91}], {f: v => pct(v, 0), c: C.c4})}</div>
+  </div>
+  <div class="box"><h3>即將到期會員（30 天內）建議名單</h3><p class="hint">依過去一年觀影紀錄分組，匯出後可直接用 LINE／電子報發送</p>
+    <table><tr><th>分組</th><th>人數</th><th>去年平均觀影</th><th>兌換券未使用</th><th class="l" style="text-align:left">建議做法</th></tr>
+    <tr><td>常客（5 場以上）</td><td>138</td><td>8.1 場</td><td>12%</td><td class="l">到期前 14 天推升級進階會員，強調 5 年期與生日券</td></tr>
+    <tr><td>一般（2–4 場）</td><td>201</td><td>2.9 場</td><td>34%</td><td class="l">提醒兌換券即將失效，附下一檔節目推薦</td></tr>
+    <tr><td>沉睡（0–1 場）</td><td>173</td><td>0.6 場</td><td>68%</td><td class="l">依過去偏好片型推一部片＋續約優惠</td></tr></table></div>`;
+}
+
+function renderBuzz() {
+  const rows = seriesRows(P), s = scale(P);
+  seed = 77;
+  const wk = 12, lab = Array.from({length: wk}, (_, i) => { const d = new Date(TODAY.getTime() - (wk - 1 - i) * 7 * 864e5); return dstr(d); });
+  const peaks = [2, 6, 9];
+  const talk = lab.map((_, i) => jit(42 + peaks.reduce((a, p) => a + 120 * Math.exp(-((i - p) ** 2) / 1.2), 0), .15));
+  const srch = lab.map((_, i) => jit(1800 + peaks.reduce((a, p) => a + 2600 * Math.exp(-((i - p + .6) ** 2) / 1.5), 0), .08));
+  const bz = rows.map(r => ({...r, talk: Math.round(jit(r.newR * 260 + r.occ * 120, .2) * s), kw: Math.round(jit(r.newR * 5200 + 900, .15) * s)}));
+  const topics = [
+    {n: '片單／選片', v: 34, pos: .82, q: '「這檔片單太佛心，一年就等這幾部」'},
+    {n: '修復品質', v: 18, pos: .91, q: '「修復版畫面乾淨到像新片」'},
+    {n: '交通／怎麼去', v: 16, pos: .44, q: '「下班過去來得及嗎？捷運站走多久？」'},
+    {n: '票價／會員', v: 13, pos: .63, q: '「會員票 180 很划算，但辦卡要去現場？」'},
+    {n: '影廳體驗', v: 12, pos: .77, q: '「大廳音響很好，座位有點窄」'},
+    {n: '搶票／完售', v: 7, pos: .38, q: '「開賣一小時就沒位子」'},
+  ];
+  const plat = [{l: 'PTT 電影板', v: 31}, {l: 'Threads', v: 27}, {l: 'Facebook 社團', v: 16}, {l: 'Dcard', v: 11}, {l: '新聞', v: 9}, {l: '部落格／其他', v: 6}];
+  const peers = [{l: '本館', v: 100, c: C.c1}, {l: '藝術影院 A', v: 138, c: C.c6}, {l: '藝術影院 B', v: 64, c: C.c6}, {l: '國際影展 C', v: 412, c: C.c6}, {l: '紀錄片影展 D', v: 96, c: C.c6}];
+  const q = [['本館名稱', 9800, 'Search Console'], ['本館 場次', 4100, 'Search Console'], ['老電影 修復版', 2600, 'Search Console'], ['冬季科幻特企', 1900, '關鍵字規劃'], ['新北 電影院 親子', 1400, '關鍵字規劃'], ['導演回顧 2026', 1100, '關鍵字規劃']];
+  const tt = talk.reduce((a, b) => a + b, 0);
+  document.getElementById('p-buzz').innerHTML = `
+  <div class="tiles" style="grid-template-columns:repeat(6,1fr)">
+    ${tile('網路討論則數', fmt(tt / wk * (P === 'ytd' ? 50.6 : +P / 7)), '<span class="d up">▲ 18%</span>', 'KEYPO')}
+    ${tile('正面討論占比', '76%', '<span class="d up">▲ 4 個百分點</span>', 'KEYPO')}
+    ${tile('有被討論的節目', bz.filter(x => x.talk > 150 * s).length + ' / ' + bz.length, '', 'KEYPO')}
+    ${tile('本館名稱月搜尋量', '9,800', '<span class="d up">▲ 12%</span>', 'Google')}
+    ${tile('官網搜尋曝光', fmt(212000 * s / 1), '', 'Search Console')}
+    ${tile('官網搜尋點擊', fmt(15400 * s), '', 'Search Console')}
+  </div>
+  <div class="box"><h3>網路討論與 Google 搜尋，跟著影展檔期起伏</h3><p class="hint">近 12 週；三個高峰分別是三檔影展開賣週。左軸討論則數、右軸搜尋量</p>
+    ${lineChart([{name: '網路討論則數', data: talk, c: C.c1, bar: true}, {name: 'Google 搜尋量（影展、片名、導演相關字）', data: srch, c: C.c2, r: true}], lab, {h: 220, r2: true})}</div>
+  <div class="box"><h3>各節目話題度 vs 售票</h3><p class="hint">討論多但上座率普通＝話題沒有轉成購票，可加強導購；討論少但上座率高＝靠熟客撐，宣傳可往外擴</p>
+    <table><tr><th>節目</th><th>網路討論則數</th><th>相關搜尋量</th><th>上座率</th><th>新觀眾占比</th><th class="l" style="text-align:left">判讀</th></tr>
+    ${[...bz].sort((a, b) => b.talk - a.talk).map(r => { const hot = r.talk > 150 * s; const tag = hot && r.occ >= .7 ? '<span class="tag tg">話題帶動售票</span>' : hot ? '<span class="tag ty">有話題、待導購</span>' : r.occ >= .65 ? '<span class="tag tb">熟客撐場</span>' : '<span class="tag tr">需要曝光</span>'; return `<tr><td>${r.n}</td><td>${fmt(r.talk)}</td><td>${fmt(r.kw)}</td><td>${pct(r.occ, 0)}</td><td>${pct(r.newR, 0)}</td><td class="l">${tag}</td></tr>`; }).join('')}</table></div>
+  <div class="g2">
+    <div class="box"><h3>觀眾在聊什麼</h3><p class="hint">討論主題占比與正面比例；摘錄為示意</p>
+      <table><tr><th>主題</th><th style="text-align:left">占比</th><th>正面比例</th><th class="l" style="text-align:left">討論摘錄</th></tr>
+      ${topics.map(x => `<tr><td>${x.n}</td><td style="text-align:left"><div style="display:flex;gap:6px;align-items:center"><div class="bar" style="flex:1;max-width:90px"><i style="width:${x.v / 34 * 100}%"></i></div>${x.v}%</div></td><td><span class="tag ${x.pos >= .7 ? 'tg' : x.pos >= .5 ? 'tx' : 'tr'}">${pct(x.pos, 0)}</span></td><td class="l" style="white-space:normal;color:var(--ink2)">${x.q}</td></tr>`).join('')}</table>
+      <div class="ins y" style="margin-top:10px"><b>「交通」與「搶票」的負面討論偏多</b><span>官網補一頁交通 FAQ、熱門場次開賣前先在 LINE 預告，能直接回應這兩類抱怨。</span></div></div>
+    <div class="box"><h3>討論來源</h3><p class="hint">電影迷集中在 PTT 電影板與 Threads</p>${hbars(plat, {f: v => v + '%', c: C.c5})}
+      <h3 style="margin-top:14px">同類場館討論量比較</h3><p class="hint">以本館＝100 換算；影展只計檔期間</p>${hbars(peers)}</div>
+  </div>
+  <div class="box"><h3>觀眾用哪些字找到我們</h3><p class="hint">Search Console＝搜尋後進到官網的字；關鍵字規劃＝Google 每月搜尋量</p>
+    <table><tr><th>搜尋字</th><th>每月搜尋／曝光</th><th>來源</th></tr>${q.map(x => `<tr><td>${x[0]}</td><td>${fmt(x[1])}</td><td>${x[2]}</td></tr>`).join('')}</table></div>`;
+}
+
+const R = {ov: renderOverview, prog: renderProgram, promo: renderPromo, social: renderSocial, buzz: renderBuzz, aud: renderAudience, mem: renderMember};
+function renderAll() { Object.values(R).forEach(f => f()); }
+document.getElementById('tabs').addEventListener('click', e => {
+  const t = e.target.closest('.t'); if (!t) return;
+  document.querySelectorAll('nav .t').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.t));
+});
+document.getElementById('period').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#period button').forEach(x => x.classList.toggle('on', x === b));
+  P = b.dataset.p; renderAll();
+});
+renderAll();
+</script>
+</body>
+</html>
