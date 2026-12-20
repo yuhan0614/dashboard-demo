@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>金融品牌活動儀表板</title>
+<style>
+:root{--ink:#1E1C1A;--ink2:#3A3632;--bg:#F8F1E6;--card:#fff;--gold:#C9A45C;--red:#D9381E;--grey:#8A8580;--sand:#E6D9C2;--brown:#8A6630;--line:#EDE3D2;--ok:#2E7D32}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);font-size:13px}
+header{background:var(--ink2);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px;color:var(--gold)}
+header .sub{font-size:11px;color:var(--sand)}
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:#fff;border-radius:6px;overflow:hidden;border:1px solid var(--sand)}
+.seg button{border:0;border-right:1px solid var(--sand);border-radius:0;padding:5px 10px;background:#fff}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--gold);color:#fff;font-weight:700}
+select,button{font:inherit;border-radius:6px;border:1px solid var(--sand);padding:5px 10px;background:#fff;color:var(--ink);cursor:pointer}
+button.primary{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
+nav{display:flex;gap:4px;padding:10px 20px 0;max-width:1320px;margin:0 auto;flex-wrap:wrap}
+nav .t{padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:700;color:var(--ink2);background:#EFE5D3}
+nav .t.on{background:var(--card);color:var(--brown)}
+main{padding:0 20px 24px;max-width:1320px;margin:0 auto}
+.page{background:var(--card);border-radius:0 10px 10px 10px;padding:14px}
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:12px}
+.tile{background:var(--bg);border-radius:8px;padding:8px 10px}
+.tile .k{font-size:11px;color:var(--grey)}
+.tile .v{font-size:18px;font-weight:800;margin-top:2px;white-space:nowrap}
+.tile .d{font-size:11px;font-weight:700}
+.tile.biz{background:#F3F1EE;opacity:.8}
+.tile.biz .v{font-size:15px;color:var(--grey)}
+.up{color:var(--ok)}.down{color:var(--red)}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.box h3{margin:0 0 6px;font-size:14px;color:var(--ink2)}
+.hint{font-size:11px;color:var(--grey);margin:0 0 6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:right;color:var(--grey);font-weight:700;border-bottom:1px solid var(--line);padding:6px 5px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{border-bottom:1px solid #F5EEE2;padding:6px 5px;text-align:right;white-space:nowrap}
+td.l{text-align:left}
+td.c,th.c{text-align:center}
+tr.tot td{font-weight:800;background:#FBF7F0}
+.tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10.5px;font-weight:700;color:#fff;margin-right:3px}
+.good{background:var(--ok)}.bad{background:var(--red)}.mid{background:var(--grey)}.warn{background:#D9A21E}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--ink2);margin-top:4px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.alert{border-left:4px solid var(--red);background:#FFF5F2;padding:7px 9px;border-radius:6px;margin-bottom:7px;cursor:pointer}
+.alert.y{border-color:var(--gold);background:#FFFAF0}
+.alert.g{border-color:var(--ok);background:#F2F8F2}
+.alert b{display:block;font-size:12px}.alert span{font-size:11px;color:var(--ink2)}
+.chips span{display:inline-block;margin:3px;padding:3px 9px;border-radius:12px;background:var(--bg);font-weight:700}
+.yes{color:var(--ok);font-weight:800}.no{color:#C9C3BA}
+.modal{position:fixed;inset:0;background:rgba(30,28,26,.55);display:none;align-items:center;justify-content:center;z-index:9}
+.modal.on{display:flex}
+.phone{width:300px;background:#1E1C1A;border-radius:28px;padding:12px}
+.screen{background:#8CABD9;border-radius:18px;padding:12px;min-height:420px}
+.bubble{background:#fff;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.55;margin-top:8px}
+.bubble h4{margin:0 0 6px;color:var(--brown)}
+.who{font-size:11px;color:#fff;font-weight:700}
+.info{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--sand);color:var(--ink2);font-size:10px;text-align:center;line-height:14px;cursor:help;margin-left:3px}
+@media (max-width:1000px){.tiles{grid-template-columns:repeat(4,1fr)}.grid2,.grid3{grid-template-columns:1fr}}
+@media (max-width:640px){
+  header{position:static;padding:10px 12px}
+  header h1{font-size:16px}
+  .ctrl select{flex:1 1 45%;min-width:0}
+  .ctrl button.primary{flex:1 1 100%}
+  nav{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px 0;position:sticky;top:0;z-index:5;background:var(--bg)}
+  nav .t{white-space:nowrap;padding:8px 12px}
+  main{padding:0 10px 24px}
+  .page{padding:10px;border-radius:0 0 10px 10px}
+  .tiles,.page .tiles[style]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .tile .v{font-size:16px;white-space:normal;overflow-wrap:anywhere}
+  .grid2,.grid3{grid-template-columns:minmax(0,1fr) !important}
+  .grid2>div,.grid3>div{min-width:0}
+  .box{overflow-x:auto;padding:10px}
+  .phone{width:min(300px,92vw)}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>金融品牌活動儀表板</h1><div class="sub">示意資料｜冠名演唱會檔期｜媒體數據每日 08:30 更新・輿情與 AI 搜尋每日回拋</div></div>
+  <div class="ctrl">
+    <div class="seg" id="range"><button data-v="14">近 14 天</button><button data-v="30">近 30 天</button><button data-v="45" class="on">整檔 45 天</button></div>
+    <select id="media"><option value="all">全部媒體</option><option>Meta</option><option>Google</option><option>YouTube</option><option>LINE</option><option>pDOOH</option></select>
+    <button class="primary" id="pushBtn">預覽 LINE 推播</button>
+  </div>
+</header>
+<nav id="nav">
+  <div class="t on" data-v="overview">總覽</div><div class="t" data-v="media">線上投放</div><div class="t" data-v="voice">聲量與輿情</div><div class="t" data-v="ai">AI 搜尋</div><div class="t" data-v="biz">業務對照</div>
+</nav>
+<main><div class="page" id="page"></div></main>
+<div class="modal" id="modal"><div class="phone"><div class="screen" id="phone"></div><div style="text-align:center;margin-top:10px"><button id="closeBtn">關閉</button></div></div></div>
+<script>
+// ===== 假資料（固定種子） =====
+let seed = 23; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+const N = 45, END = new Date(2027, 1, 10);
+const DATES = Array.from({ length: N }, (_, i) => { const d = new Date(END); d.setDate(d.getDate() - (N - 1 - i)); return d; });
+const EV = [[14, "冠名公布"], [22, "優先購"], [33, "演出"]];
+const bump = (i, amp = 0.6, w = 5) => 1 + EV.reduce((s, [e], k) => s + amp * (k === 1 ? 1.2 : 1) * Math.exp(-((i - e) ** 2) / w), 0);
+// [媒體, 每日曝光基準, CTR, 影片觀看率, 頻率, 完整觀看率]
+const MEDIA = [["Meta", 410000, 0.0117, 0.17, 2.8, 0.21], ["Google", 275000, 0.0148, 0, 2.5, 0], ["YouTube", 215000, 0.005, 0.43, 2.1, 0.34], ["LINE", 172000, 0.003, 0, 3.2, 0], ["pDOOH", 12000, 0, 0, 6, 0]];
+const MC = { Meta: "#8A6630", Google: "#C9A45C", YouTube: "#D9381E", LINE: "#6B645C", pDOOH: "#D9B98A" };
+const ROWS = [];
+MEDIA.forEach(([m, base, ctr, vr], mi) => DATES.forEach((d, i) => {
+  const imp = Math.round(base * bump(i, m === "pDOOH" ? 0 : 0.45) * (0.85 + rnd() * 0.3));
+  ROWS.push({ m, i, imp, clk: Math.round(imp * ctr * (0.85 + rnd() * 0.3) * (i >= 20 && i <= 24 ? 1.25 : 1)), view: Math.round(imp * vr * (0.9 + rnd() * 0.2)) });
+}));
+const DAY = DATES.map((d, i) => {
+  const search = Math.round(40 * (0.92 + rnd() * 0.16) * (1 + 1.45 * Math.exp(-((i - 14) ** 2) / 2) + 1.5 * Math.exp(-((i - 22) ** 2) / 1.5) + 0.75 * Math.exp(-((i - 33) ** 2) / 2)));
+  const tot = Math.round(55 * (0.85 + rnd() * 0.3) * (1 + 2.2 * Math.exp(-((i - 14) ** 2) / 3) + 2.6 * Math.exp(-((i - 22) ** 2) / 2.5) + 2.4 * Math.exp(-((i - 33) ** 2) / 3)));
+  const negR = i >= 22 && i <= 24 ? 0.16 : 0.05 + rnd() * 0.03, posR = 0.42 + rnd() * 0.1;
+  const neg = Math.round(tot * negR), pos = Math.round(tot * posR);
+  const apply = Math.round(180 * (0.9 + rnd() * 0.2) * (i >= 21 && i <= 24 ? 1.35 : i >= 14 ? 1.15 : 1));
+  return { d, search, tot, neg, pos, mid: tot - neg - pos, apply };
+});
+const AIQ = [
+  ["演唱會優先購 信用卡推薦", "品類", [1, 1, 0, 1], 2, "官網活動頁、PTT"],
+  ["哪家銀行有演唱會搶票優惠", "品類", [1, 0, 1, 1], 3, "新聞稿、Dcard"],
+  ["數位帳戶推薦 2027", "品類", [0, 1, 0, 0], 5, "比較網站"],
+  ["新戶開戶禮 哪家好", "品類", [0, 0, 1, 0], 4, "Mobile01"],
+  ["本品牌 優先購 怎麼參加", "品牌", [1, 1, 1, 1], 1, "官網活動頁"],
+  ["本品牌 vs 競品 A 信用卡", "比較", [1, 0, 0, 1], 2, "部落格比較文"],
+];
+const AIT = DATES.map((d, i) => ({ d, rate: Math.min(0.72, 0.32 + i * 0.006 + (i > 14 ? 0.08 : 0) + (rnd() - 0.5) * 0.04) }));
+const TOPICS = [["#優先購", 3], ["#搶票", 3], ["#刷卡回饋", 2], ["#卡友限定", 2], ["#演唱會", 2], ["#門檻", 1], ["#開戶禮", 1], ["#手續費", 1]];
+const COMP = [["本品牌", 0.29], ["競品 A", 0.24], ["競品 B", 0.21], ["競品 C", 0.17], ["競品 D", 0.09]];
+const ALERTS = [
+  ["y", "聲量", "優先購當天「搶不到」負評升到 16%", "客服 Q&A 與社群回覆範本已更新", { tab: "voice" }],
+  ["y", "AI 搜尋", "「數位帳戶推薦」AI 只把本品牌排第 5", "官網補 FAQ 與 llms.txt 權益說明", { tab: "ai" }],
+  ["g", "線上投放", "優先購前 3 天 YouTube 加碼，完整觀看率 34%", "演出前再加碼一次", { tab: "media", media: "YouTube" }],
+  ["g", "搜尋", "品牌字搜尋優先購當天衝到平常 2.3 倍", "隔天回落，要靠媒體接住", { tab: "voice" }],
+];
+
+// ===== 工具 =====
+const st = { range: 45, media: "all", tab: (location.hash.match(/tab=(\w+)/) || [])[1] || "overview" };
+const $ = (s) => document.querySelector(s);
+const fmt = (n) => Math.round(n).toLocaleString("zh-TW");
+const wan = (n) => (n >= 1e6 ? fmt(n / 10000) + " 萬" : n >= 10000 ? (n / 10000).toFixed(1) + " 萬" : fmt(n));
+const pct = (n, d = 1) => (n * 100).toFixed(d) + "%";
+const inR = (i) => i >= N - st.range;
+const mOk = (m) => st.media === "all" || st.media === m;
+function agg(m) { const a = { imp: 0, clk: 0, view: 0 }; ROWS.forEach((r) => { if (inR(r.i) && r.m === m) { a.imp += r.imp; a.clk += r.clk; a.view += r.view; } }); return a; }
+const freq = (m) => MEDIA.find((x) => x[0] === m)[4];
+const vcr = (m) => MEDIA.find((x) => x[0] === m)[5];
+function reach() { let s = 0; MEDIA.forEach(([m]) => { if (mOk(m)) s += agg(m).imp / freq(m); }); return s * (st.media === "all" ? 0.72 : 1); }
+const days = () => DAY.filter((_, i) => inR(i));
+function lineSvg(sets, W = 760, H = 220, marks = true) {
+  const off = N - st.range, n = sets[0].data.length, pad = 34, x = (i) => pad + (n === 1 ? 0 : (i / (n - 1)) * (W - pad * 2));
+  let s = "";
+  if (marks) EV.forEach(([e, t]) => { const k = e - off; if (k >= 0 && k < n) s += `<line x1="${x(k)}" x2="${x(k)}" y1="12" y2="${H - 26}" stroke="#D9381E" stroke-dasharray="4 4" opacity=".6"/><text x="${x(k) + 4}" y="22" font-size="11" fill="#D9381E">${t}</text>`; });
+  sets.forEach((set) => {
+    const m = Math.max(...set.data.map((p) => p.v), 1);
+    if (set.bar) { const bw = (W - pad * 2) / n * 0.7; set.data.forEach((p, i) => { const h = (p.v / m) * (H - 50); s += `<rect x="${x(i) - bw / 2}" y="${H - 26 - h}" width="${bw}" height="${h}" fill="${set.c}"/>`; }); }
+    else s += `<polyline points="${set.data.map((p, i) => `${x(i)},${H - 26 - (p.v / m) * (H - 50)}`).join(" ")}" fill="none" stroke="${set.c}" stroke-width="2.4"/>`;
+  });
+  sets[0].data.forEach((p, i) => { if (i % Math.ceil(n / 8) === 0) s += `<text x="${x(i) - 10}" y="${H - 8}" font-size="10" fill="#8A8580">${p.d.getMonth() + 1}/${p.d.getDate()}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
+}
+function donut(parts, size = 120) {
+  const tot = parts.reduce((s, p) => s + p.v, 0); let a = -Math.PI / 2, s = ""; const r = size / 2 - 6, c = size / 2;
+  parts.forEach((p) => { const b = a + (p.v / tot) * Math.PI * 2; s += `<path d="M${c},${c} L${c + r * Math.cos(a)},${c + r * Math.sin(a)} A${r},${r} 0 ${b - a > Math.PI ? 1 : 0} 1 ${c + r * Math.cos(b)},${c + r * Math.sin(b)} Z" fill="${p.c}"/>`; a = b; });
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}">${s}<circle cx="${c}" cy="${c}" r="${r * 0.55}" fill="#fff"/></svg>`;
+}
+const series = (key, m) => { const out = []; for (let i = N - st.range; i < N; i++) { let v = 0; ROWS.forEach((r) => { if (r.i === i && (m ? r.m === m : mOk(r.m))) v += r[key]; }); out.push({ d: DATES[i], v }); } return out; };
+const peakX = () => { const d = days(), avg = d.reduce((s, x) => s + x.search, 0) / d.length; return Math.max(...d.map((x) => x.search)) / (DAY.slice(0, 10).reduce((s, x) => s + x.search, 0) / 10); };
+const aiRate = () => { const all = AIQ.flatMap((q) => q[2]); return all.filter(Boolean).length / all.length; };
+
+// ===== 頁面 =====
+function tiles() {
+  const ms = MEDIA.map(([m]) => m).filter(mOk), a = ms.reduce((s, m) => { const x = agg(m); s.imp += x.imp; s.clk += x.clk; s.view += x.view; return s; }, { imp: 0, clk: 0, view: 0 });
+  const d = days(), tot = d.reduce((s, x) => s + x.tot, 0), pos = d.reduce((s, x) => s + x.pos, 0), neg = d.reduce((s, x) => s + x.neg, 0);
+  const ap = d.reduce((s, x) => s + x.apply, 0) / d.length, base = DAY.slice(0, 10).reduce((s, x) => s + x.apply, 0) / 10;
+  const T = [
+    ["不重複觸及<span class='info' title='各媒體觸及去重後的估計人數'>?</span>", wan(reach())], ["曝光", wan(a.imp)], ["影片觀看", wan(a.view)],
+    ["品牌字搜尋峰值<span class='info' title='檔期內最高一天 ÷ 檔期前 10 天平均'>?</span>", peakX().toFixed(1) + "×"], ["社群聲量", fmt(tot) + " 則"],
+    ["正評率", pct(pos / (pos + neg), 0)], ["AI 提及率<span class='info' title='題庫在 ChatGPT、Gemini、Claude、Google AI 摘要中提到本品牌的比例'>?</span>", pct(aiRate(), 0)],
+  ];
+  return `<div class="tiles">${T.map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}<div class="tile biz" data-go='{"tab":"biz"}' style="cursor:pointer"><div class="k">辦卡申請（對照平日）</div><div class="v">${ap / base > 1 ? "+" : ""}${pct(ap / base - 1, 0)}</div></div></div>`;
+}
+function mediaTable(full) {
+  const rows = MEDIA.map(([m]) => m).filter(mOk).map((m) => ({ m, ...agg(m) }));
+  const tot = rows.reduce((s, r) => { s.imp += r.imp; s.clk += r.clk; s.view += r.view; return s; }, { m: "合計", imp: 0, clk: 0, view: 0 });
+  const tr = (r, c = "") => `<tr class="${c}"><td>${r.m}</td><td>${wan(r.imp)}</td>${full ? `<td>${r.m === "合計" ? wan(reach()) : wan(r.imp / freq(r.m))}</td><td>${r.m === "合計" ? "—" : freq(r.m)}</td>` : ""}<td>${r.clk ? wan(r.clk) : "—"}</td><td>${r.clk ? pct(r.clk / r.imp, 2) : "—"}</td><td>${r.view ? wan(r.view) : "—"}</td>${full ? `<td>${r.m !== "合計" && vcr(r.m) ? pct(vcr(r.m), 0) : "—"}</td>` : ""}</tr>`;
+  return `<table><tr><th>媒體</th><th>曝光</th>${full ? "<th>觸及</th><th>頻率</th>" : ""}<th>點擊</th><th>CTR</th><th>影片觀看</th>${full ? "<th>完整觀看率</th>" : ""}</tr>${rows.map((r) => tr(r)).join("")}${rows.length > 1 ? tr(tot, "tot") : ""}</table>`;
+}
+function alertsHtml() {
+  return `<h3>本週重點</h3>` + ALERTS.map(([l, k, t, s, g]) => `<div class="alert ${l === "g" ? "g" : "y"}" data-go='${JSON.stringify(g)}'><b>${l === "g" ? "🟢" : "🟡"} ${k}｜${t}</b><span>${s}</span></div>`).join("");
+}
+function overview() {
+  const d = days(), share = MEDIA.map(([m]) => ({ n: m, c: MC[m], v: agg(m).imp })).filter((p) => mOk(p.n));
+  const tot = d.reduce((s, x) => s + x.tot, 0), pos = d.reduce((s, x) => s + x.pos, 0), neg = d.reduce((s, x) => s + x.neg, 0);
+  const sent = [{ n: "正面", c: "#C9A45C", v: pos }, { n: "中立", c: "#E6D9C2", v: tot - pos - neg }, { n: "負面", c: "#D9381E", v: neg }];
+  const leg = (ps) => `<div class="legend" style="flex-direction:column">${ps.map((p) => `<span><i style="background:${p.c}"></i>${p.n} ${pct(p.v / ps.reduce((s, q) => s + q.v, 0), 0)}</span>`).join("")}</div>`;
+  return tiles() + `<div class="grid2"><div>
+   <div class="box"><h3>📈 活動期間熱度：搜尋 × 聲量 × 曝光</h3><p class="hint">紅線為檔期節點；搜尋與聲量為相對指數，看高峰出現在哪天、熱度撐了幾天</p>${lineSvg([{ c: "#E6D9C2", bar: true, data: series("imp") }, { c: "#8A6630", data: d.map((x) => ({ d: x.d, v: x.search })) }, { c: "#D9381E", data: d.map((x) => ({ d: x.d, v: x.tot })) }])}<div class="legend"><span><i style="background:#E6D9C2"></i>每日曝光</span><span><i style="background:#8A6630"></i>品牌字搜尋</span><span><i style="background:#D9381E"></i>社群聲量</span></div></div>
+   <div class="box"><h3>📺 線上投放</h3><p class="hint">Meta、Google、YouTube、LINE 每天 API 自動匯入；pDOOH 由 TenMax 回拋播放次數</p>${mediaTable(false)}</div>
+  </div><div>
+   <div class="box"><h3>🍩 曝光佔比／社群好感</h3><div style="display:flex;gap:10px;align-items:center">${donut(share)}${leg(share)}</div><div style="display:flex;gap:10px;align-items:center;margin-top:6px">${donut(sent)}${leg(sent)}</div></div>
+   <div class="box">${alertsHtml()}</div>
+   <div class="box"><h3>🏷️ 熱門話題</h3><div class="chips">${TOPICS.map(([t, w]) => `<span style="font-size:${10 + w * 3}px;color:${t === "#門檻" ? "#D9381E" : "#3A3632"}">${t}</span>`).join("")}</div></div>
+  </div></div>`;
+}
+function media() {
+  const ms = MEDIA.map(([m]) => m).filter(mOk);
+  return tiles() + `<div class="box"><h3>📺 各媒體投放表現</h3><p class="hint">觸及＝曝光 ÷ 平均頻率；合計觸及已跨媒體去重估算</p>${mediaTable(true)}</div>
+  <div class="grid2"><div class="box"><h3>📅 每日曝光（依媒體）</h3>${lineSvg(ms.map((m) => ({ c: MC[m], data: series("imp", m) })))}<div class="legend">${ms.map((m) => `<span><i style="background:${MC[m]}"></i>${m}</span>`).join("")}</div></div>
+  <div class="box"><h3>▶️ 影片觀看</h3><p class="hint">Meta 與 YouTube 影片素材</p>${lineSvg(["Meta", "YouTube"].filter(mOk).map((m) => ({ c: MC[m], data: series("view", m) })), 380, 220)}<div class="legend">${["Meta", "YouTube"].filter(mOk).map((m) => `<span><i style="background:${MC[m]}"></i>${m}</span>`).join("")}</div></div></div>`;
+}
+function voice() {
+  const v = days(), W = 760, H = 200, pad = 34, n = v.length, bw = (W - pad * 2) / n * 0.75, m = Math.max(...v.map((x) => x.tot)), off = N - st.range;
+  let bars = "";
+  EV.forEach(([e, t]) => { const k = e - off; if (k >= 0) { const X = pad + (k / Math.max(n - 1, 1)) * (W - pad * 2); bars += `<line x1="${X}" x2="${X}" y1="12" y2="${H - 26}" stroke="#D9381E" stroke-dasharray="4 4" opacity=".6"/><text x="${X + 4}" y="22" font-size="11" fill="#D9381E">${t}</text>`; } });
+  v.forEach((x, i) => { const X = pad + (i / Math.max(n - 1, 1)) * (W - pad * 2) - bw / 2; let y = H - 26; [["pos", "#C9A45C"], ["mid", "#E6D9C2"], ["neg", "#D9381E"]].forEach(([k, c]) => { const h = (x[k] / m) * (H - 50); y -= h; bars += `<rect x="${X}" y="${y}" width="${bw}" height="${h}" fill="${c}"/>`; }); if (i % Math.ceil(n / 8) === 0) bars += `<text x="${X}" y="${H - 8}" font-size="10" fill="#8A8580">${x.d.getMonth() + 1}/${x.d.getDate()}</text>`; });
+  const tot = v.reduce((s, x) => s + x.tot, 0), neg = v.reduce((s, x) => s + x.neg, 0), pos = v.reduce((s, x) => s + x.pos, 0);
+  return `<div class="tiles" style="grid-template-columns:repeat(5,1fr)"><div class="tile"><div class="k">社群討論量</div><div class="v">${fmt(tot)}</div></div><div class="tile"><div class="k">正面</div><div class="v" style="color:#8A6630">${pct(pos / tot)}</div></div><div class="tile"><div class="k">負面</div><div class="v" style="color:#D9381E">${pct(neg / tot)}</div></div><div class="tile"><div class="k">品牌字搜尋峰值</div><div class="v">${peakX().toFixed(1)}×</div></div><div class="tile"><div class="k">聲量佔比（五家）</div><div class="v">29%</div></div></div>
+  <div class="grid2"><div>
+   <div class="box"><h3>💬 社群聲量與好感度（輿情系統回拋）</h3><svg viewBox="0 0 ${W} ${H}" width="100%">${bars}</svg><div class="legend"><span><i style="background:#C9A45C"></i>正面</span><span><i style="background:#E6D9C2"></i>中立</span><span><i style="background:#D9381E"></i>負面</span></div></div>
+   <div class="box"><h3>🔍 品牌字搜尋 × 每日曝光</h3><p class="hint">看投放有沒有帶動「主動搜尋品牌」的人變多；熱度通常只撐 1–2 天，要靠媒體接住</p>${lineSvg([{ c: "#E6D9C2", bar: true, data: series("imp") }, { c: "#8A6630", data: v.map((x) => ({ d: x.d, v: x.search })) }], 760, 180)}<div class="legend"><span><i style="background:#E6D9C2"></i>每日曝光</span><span><i style="background:#8A6630"></i>品牌字搜尋</span></div></div>
+  </div><div>
+   <div class="box"><h3>🏷️ 熱門話題</h3><div class="chips">${TOPICS.map(([t, w]) => `<span style="font-size:${10 + w * 3}px;color:${t === "#門檻" ? "#D9381E" : "#3A3632"}">${t}</span>`).join("")}</div></div>
+   <div class="box"><h3>⚠️ 負評主題 → 怎麼回應</h3><table><tr><th>負評主題</th><th>佔負評</th><th>回應</th></tr><tr><td class="l">優先購搶不到</td><td>48%</td><td class="l">公布第二波名額、社群統一回覆</td></tr><tr><td class="l">卡友資格看不懂</td><td>29%</td><td class="l">一張圖說明資格</td></tr><tr><td class="l">刷卡回饋入帳時間</td><td>13%</td><td class="l">官網 FAQ 補充</td></tr></table></div>
+   <div class="box"><h3>🏁 競品聲量佔比</h3>${COMP.map(([nm, s]) => `<div style="margin:5px 0"><div style="display:flex;justify-content:space-between;font-size:11px"><b>${nm}</b><span>${pct(s, 0)}</span></div><div style="height:8px;border-radius:4px;background:${nm === "本品牌" ? "#8A6630" : "#E6D9C2"};width:${s / 0.29 * 100}%"></div></div>`).join("")}<p class="hint">同期競品動態：競品 A 也有演唱會優先購、競品 B 推新戶禮</p></div>
+  </div></div>`;
+}
+function ai() {
+  const P = ["ChatGPT", "Gemini", "Claude", "AI 摘要"];
+  const byP = P.map((p, k) => AIQ.filter((q) => q[2][k]).length / AIQ.length);
+  return `<div class="tiles" style="grid-template-columns:repeat(5,1fr)"><div class="tile"><div class="k">整體 AI 提及率</div><div class="v">${pct(aiRate(), 0)}</div></div>${P.map((p, k) => `<div class="tile"><div class="k">${p}</div><div class="v">${pct(byP[k], 0)}</div></div>`).join("")}</div>
+  <div class="grid2"><div>
+   <div class="box"><h3>🤖 題庫實測：AI 有沒有提到本品牌</h3><p class="hint">每週代問一次；排名＝本品牌在 AI 回答中的出現順位</p><table><tr><th>問題</th><th>類型</th>${P.map((p) => `<th class="c">${p}</th>`).join("")}<th>排名</th><th>AI 引用來源</th></tr>${AIQ.map(([q, t, h, r, s]) => `<tr><td class="l">${q}</td><td>${t}</td>${h.map((x) => `<td class="c ${x ? "yes" : "no"}">${x ? "✓" : "—"}</td>`).join("")}<td>${r === 1 ? '<span class="tag good">第 1</span>' : r >= 4 ? `<span class="tag warn">第 ${r}</span>` : "第 " + r}</td><td class="l">${s}</td></tr>`).join("")}</table></div>
+   <div class="box"><h3>📈 AI 提及率趨勢</h3>${lineSvg([{ c: "#8A6630", data: AIT.filter((_, i) => inR(i)).map((x) => ({ d: x.d, v: x.rate })) }], 760, 180)}</div>
+  </div><div>
+   <div class="box"><h3>🛠️ 下一步</h3>${[["「數位帳戶推薦」只排第 5", "官網補比較型 FAQ、llms.txt 同步最新權益"], ["「新戶開戶禮」AI 引用 Mobile01 舊文", "站外語料更新，發布最新開戶禮說明"], ["優先購相關題目 4 個平台都有提到", "維持；活動結束後改成下一檔"]].map(([t, s]) => `<div class="alert y" style="cursor:default"><b>${t}</b><span>${s}</span></div>`).join("")}</div>
+  </div></div>`;
+}
+function biz() {
+  const d = days(), base = DAY.slice(0, 10).reduce((s, x) => s + x.apply, 0) / 10;
+  return `<p class="hint">業務數據只做對照：讓品牌活動的熱度，接得上辦卡、開戶的變化。數字由銀行每週回填</p>
+  <div class="tiles" style="grid-template-columns:repeat(4,1fr)"><div class="tile biz"><div class="k">辦卡申請（日均）</div><div class="v">${fmt(d.reduce((s, x) => s + x.apply, 0) / d.length)}</div></div><div class="tile biz"><div class="k">對照檔期前</div><div class="v">${pct(d.reduce((s, x) => s + x.apply, 0) / d.length / base - 1, 0)}</div></div><div class="tile biz"><div class="k">活動頁進站</div><div class="v">${wan(186000)}</div></div><div class="tile biz"><div class="k">LINE 好友新增</div><div class="v">${fmt(12400)}</div></div></div>
+  <div class="box"><h3>辦卡申請 × 品牌字搜尋</h3>${lineSvg([{ c: "#E6D9C2", bar: true, data: d.map((x) => ({ d: x.d, v: x.apply })) }, { c: "#8A6630", data: d.map((x) => ({ d: x.d, v: x.search })) }], 760, 180)}<div class="legend"><span><i style="background:#E6D9C2"></i>辦卡申請</span><span><i style="background:#8A6630"></i>品牌字搜尋</span></div></div>`;
+}
+function push() {
+  const y = DAY[N - 1], a = ROWS.filter((r) => r.i === N - 1).reduce((s, r) => s + r.imp, 0);
+  $("#phone").innerHTML = `<div class="who">cacaFly 活動小幫手</div>
+  <div class="bubble"><h4>☀️ 昨日快報｜${DATES[N - 1].getMonth() + 1}/${DATES[N - 1].getDate()}</h4>曝光 ${wan(a)}<br>社群討論 ${fmt(y.tot)} 則｜正評 ${pct(y.pos / (y.pos + y.neg), 0)}</div>
+  <div class="bubble"><h4>🔥 熱度</h4>演出後品牌字搜尋回落，建議本週加碼演出精華影片接住聲量。</div>
+  <div class="bubble"><h4>🤖 AI 搜尋</h4>「數位帳戶推薦」仍排第 5，官網 FAQ 本週上線。</div>
+  <div class="bubble" style="text-align:center"><b style="color:#8A6630">打開完整儀表板 →</b></div>`;
+  $("#modal").classList.add("on");
+}
+const VIEWS = { overview, media, voice, ai, biz };
+function go(g) { Object.assign(st, { media: "all" }, g); $("#media").value = st.media; render(); window.scrollTo(0, 0); }
+function render() {
+  document.querySelectorAll("#nav .t").forEach((t) => t.classList.toggle("on", t.dataset.v === st.tab));
+  $("#page").innerHTML = VIEWS[st.tab]();
+  document.querySelectorAll("[data-go]").forEach((el) => el.onclick = () => go(JSON.parse(el.dataset.go)));
+}
+document.querySelectorAll("#nav .t").forEach((t) => t.onclick = () => { st.tab = t.dataset.v; render(); });
+document.querySelectorAll("#range button").forEach((b) => b.onclick = () => { document.querySelectorAll("#range button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); st.range = +b.dataset.v; render(); });
+$("#media").onchange = (e) => { st.media = e.target.value; render(); };
+$("#pushBtn").onclick = push;
+$("#closeBtn").onclick = () => $("#modal").classList.remove("on");
+render();
+if (location.hash.includes("push")) push();
+</script>
+</body>
+</html>
