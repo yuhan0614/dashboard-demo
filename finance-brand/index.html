@@ -82,7 +82,7 @@ tr.tot td{font-weight:800;background:#FBF7F0}
 </head>
 <body>
 <header>
-  <div><h1>金融品牌活動儀表板</h1><div class="sub">示意資料｜冠名演唱會檔期｜媒體數據每日 08:30 更新・輿情與 AI 搜尋每日回拋</div></div>
+  <div><h1>金融品牌活動儀表板</h1><div class="sub">示意資料｜品牌推廣檔期｜媒體數據每日 08:30 更新・輿情與 AI 搜尋每日回拋</div></div>
   <div class="ctrl">
     <div class="seg" id="range"><button data-v="14">近 14 天</button><button data-v="30">近 30 天</button><button data-v="45" class="on">整檔 45 天</button></div>
     <select id="media"><option value="all">全部媒體</option><option>Meta</option><option>Google</option><option>YouTube</option><option>LINE</option><option>pDOOH</option></select>
@@ -99,7 +99,7 @@ tr.tot td{font-weight:800;background:#FBF7F0}
 let seed = 23; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
 const N = 45, END = new Date(2027, 1, 10);
 const DATES = Array.from({ length: N }, (_, i) => { const d = new Date(END); d.setDate(d.getDate() - (N - 1 - i)); return d; });
-const EV = [[14, "冠名公布"], [22, "優先購"], [33, "演出"]];
+const EV = [[14, "活動開跑"], [22, "優惠加碼"], [33, "最後一週"]];
 const bump = (i, amp = 0.6, w = 5) => 1 + EV.reduce((s, [e], k) => s + amp * (k === 1 ? 1.2 : 1) * Math.exp(-((i - e) ** 2) / w), 0);
 // [媒體, 每日曝光基準, CTR, 影片觀看率, 頻率, 完整觀看率]
 const MEDIA = [["Meta", 410000, 0.0117, 0.17, 2.8, 0.21], ["Google", 275000, 0.0148, 0, 2.5, 0], ["YouTube", 215000, 0.005, 0.43, 2.1, 0.34], ["LINE", 172000, 0.003, 0, 3.2, 0], ["pDOOH", 12000, 0, 0, 6, 0]];
@@ -118,21 +118,21 @@ const DAY = DATES.map((d, i) => {
   return { d, search, tot, neg, pos, mid: tot - neg - pos, apply };
 });
 const AIQ = [
-  ["演唱會優先購 信用卡推薦", "品類", [1, 1, 0, 1], 2, "官網活動頁、PTT"],
-  ["哪家銀行有演唱會搶票優惠", "品類", [1, 0, 1, 1], 3, "新聞稿、Dcard"],
+  ["現金回饋 信用卡推薦", "品類", [1, 1, 0, 1], 2, "官網活動頁、PTT"],
+  ["哪家銀行換匯比較划算", "品類", [1, 0, 1, 1], 3, "新聞稿、Dcard"],
   ["數位帳戶推薦 2027", "品類", [0, 1, 0, 0], 5, "比較網站"],
   ["新戶開戶禮 哪家好", "品類", [0, 0, 1, 0], 4, "Mobile01"],
-  ["本品牌 優先購 怎麼參加", "品牌", [1, 1, 1, 1], 1, "官網活動頁"],
+  ["本品牌 等級 怎麼升", "品牌", [1, 1, 1, 1], 1, "官網活動頁"],
   ["本品牌 vs 競品 A 信用卡", "比較", [1, 0, 0, 1], 2, "部落格比較文"],
 ];
 const AIT = DATES.map((d, i) => ({ d, rate: Math.min(0.72, 0.32 + i * 0.006 + (i > 14 ? 0.08 : 0) + (rnd() - 0.5) * 0.04) }));
-const TOPICS = [["#優先購", 3], ["#搶票", 3], ["#刷卡回饋", 2], ["#卡友限定", 2], ["#演唱會", 2], ["#門檻", 1], ["#開戶禮", 1], ["#手續費", 1]];
+const TOPICS = [["#刷卡回饋", 3], ["#數位帳戶", 3], ["#新戶禮", 2], ["#換匯", 2], ["#卡友限定", 2], ["#門檻", 1], ["#開戶禮", 1], ["#手續費", 1]];
 const COMP = [["本品牌", 0.29], ["競品 A", 0.24], ["競品 B", 0.21], ["競品 C", 0.17], ["競品 D", 0.09]];
 const ALERTS = [
-  ["y", "聲量", "優先購當天「搶不到」負評升到 16%", "客服 Q&A 與社群回覆範本已更新", { tab: "voice" }],
+  ["y", "聲量", "優惠加碼當天「名額太少」負評升到 16%", "客服 Q&A 與社群回覆範本已更新", { tab: "voice" }],
   ["y", "AI 搜尋", "「數位帳戶推薦」AI 只把本品牌排第 5", "官網補 FAQ 與 llms.txt 權益說明", { tab: "ai" }],
-  ["g", "線上投放", "優先購前 3 天 YouTube 加碼，完整觀看率 34%", "演出前再加碼一次", { tab: "media", media: "YouTube" }],
-  ["g", "搜尋", "品牌字搜尋優先購當天衝到平常 2.3 倍", "隔天回落，要靠媒體接住", { tab: "voice" }],
+  ["g", "線上投放", "優惠加碼前 3 天 YouTube 加碼，完整觀看率 34%", "最後一週再加碼一次", { tab: "media", media: "YouTube" }],
+  ["g", "搜尋", "品牌字搜尋在優惠加碼當天衝到高峰", "隔天回落，要靠媒體接住", { tab: "voice" }],
 ];
 
 // ===== 工具 =====
@@ -222,8 +222,8 @@ function voice() {
    <div class="box"><h3>🔍 品牌字搜尋 × 每日曝光</h3><p class="hint">看投放有沒有帶動「主動搜尋品牌」的人變多；熱度通常只撐 1–2 天，要靠媒體接住</p>${lineSvg([{ c: "#E6D9C2", bar: true, data: series("imp") }, { c: "#8A6630", data: v.map((x) => ({ d: x.d, v: x.search })) }], 760, 180)}<div class="legend"><span><i style="background:#E6D9C2"></i>每日曝光</span><span><i style="background:#8A6630"></i>品牌字搜尋</span></div></div>
   </div><div>
    <div class="box"><h3>🏷️ 熱門話題</h3><div class="chips">${TOPICS.map(([t, w]) => `<span style="font-size:${10 + w * 3}px;color:${t === "#門檻" ? "#D9381E" : "#3A3632"}">${t}</span>`).join("")}</div></div>
-   <div class="box"><h3>⚠️ 負評主題 → 怎麼回應</h3><table><tr><th>負評主題</th><th>佔負評</th><th>回應</th></tr><tr><td class="l">優先購搶不到</td><td>48%</td><td class="l">公布第二波名額、社群統一回覆</td></tr><tr><td class="l">卡友資格看不懂</td><td>29%</td><td class="l">一張圖說明資格</td></tr><tr><td class="l">刷卡回饋入帳時間</td><td>13%</td><td class="l">官網 FAQ 補充</td></tr></table></div>
-   <div class="box"><h3>🏁 競品聲量佔比</h3>${COMP.map(([nm, s]) => `<div style="margin:5px 0"><div style="display:flex;justify-content:space-between;font-size:11px"><b>${nm}</b><span>${pct(s, 0)}</span></div><div style="height:8px;border-radius:4px;background:${nm === "本品牌" ? "#8A6630" : "#E6D9C2"};width:${s / 0.29 * 100}%"></div></div>`).join("")}<p class="hint">同期競品動態：競品 A 也有演唱會優先購、競品 B 推新戶禮</p></div>
+   <div class="box"><h3>⚠️ 負評主題 → 怎麼回應</h3><table><tr><th>負評主題</th><th>佔負評</th><th>回應</th></tr><tr><td class="l">優惠名額太少</td><td>48%</td><td class="l">公布第二波名額、社群統一回覆</td></tr><tr><td class="l">卡友資格看不懂</td><td>29%</td><td class="l">一張圖說明資格</td></tr><tr><td class="l">刷卡回饋入帳時間</td><td>13%</td><td class="l">官網 FAQ 補充</td></tr></table></div>
+   <div class="box"><h3>🏁 競品聲量佔比</h3>${COMP.map(([nm, s]) => `<div style="margin:5px 0"><div style="display:flex;justify-content:space-between;font-size:11px"><b>${nm}</b><span>${pct(s, 0)}</span></div><div style="height:8px;border-radius:4px;background:${nm === "本品牌" ? "#8A6630" : "#E6D9C2"};width:${s / 0.29 * 100}%"></div></div>`).join("")}<p class="hint">同期競品動態：競品 A 推刷卡加碼、競品 B 推新戶禮</p></div>
   </div></div>`;
 }
 function ai() {
@@ -234,7 +234,7 @@ function ai() {
    <div class="box"><h3>🤖 題庫實測：AI 有沒有提到本品牌</h3><p class="hint">每週代問一次；排名＝本品牌在 AI 回答中的出現順位</p><table><tr><th>問題</th><th>類型</th>${P.map((p) => `<th class="c">${p}</th>`).join("")}<th>排名</th><th>AI 引用來源</th></tr>${AIQ.map(([q, t, h, r, s]) => `<tr><td class="l">${q}</td><td>${t}</td>${h.map((x) => `<td class="c ${x ? "yes" : "no"}">${x ? "✓" : "—"}</td>`).join("")}<td>${r === 1 ? '<span class="tag good">第 1</span>' : r >= 4 ? `<span class="tag warn">第 ${r}</span>` : "第 " + r}</td><td class="l">${s}</td></tr>`).join("")}</table></div>
    <div class="box"><h3>📈 AI 提及率趨勢</h3>${lineSvg([{ c: "#8A6630", data: AIT.filter((_, i) => inR(i)).map((x) => ({ d: x.d, v: x.rate })) }], 760, 180)}</div>
   </div><div>
-   <div class="box"><h3>🛠️ 下一步</h3>${[["「數位帳戶推薦」只排第 5", "官網補比較型 FAQ、llms.txt 同步最新權益"], ["「新戶開戶禮」AI 引用 Mobile01 舊文", "站外語料更新，發布最新開戶禮說明"], ["優先購相關題目 4 個平台都有提到", "維持；活動結束後改成下一檔"]].map(([t, s]) => `<div class="alert y" style="cursor:default"><b>${t}</b><span>${s}</span></div>`).join("")}</div>
+   <div class="box"><h3>🛠️ 下一步</h3>${[["「數位帳戶推薦」只排第 5", "官網補比較型 FAQ、llms.txt 同步最新權益"], ["「新戶開戶禮」AI 引用 Mobile01 舊文", "站外語料更新，發布最新開戶禮說明"], ["「等級怎麼升」4 個平台都有提到", "維持；權益更新時同步改寫"]].map(([t, s]) => `<div class="alert y" style="cursor:default"><b>${t}</b><span>${s}</span></div>`).join("")}</div>
   </div></div>`;
 }
 function biz() {
@@ -247,7 +247,7 @@ function push() {
   const y = DAY[N - 1], a = ROWS.filter((r) => r.i === N - 1).reduce((s, r) => s + r.imp, 0);
   $("#phone").innerHTML = `<div class="who">cacaFly 活動小幫手</div>
   <div class="bubble"><h4>☀️ 昨日快報｜${DATES[N - 1].getMonth() + 1}/${DATES[N - 1].getDate()}</h4>曝光 ${wan(a)}<br>社群討論 ${fmt(y.tot)} 則｜正評 ${pct(y.pos / (y.pos + y.neg), 0)}</div>
-  <div class="bubble"><h4>🔥 熱度</h4>演出後品牌字搜尋回落，建議本週加碼演出精華影片接住聲量。</div>
+  <div class="bubble"><h4>🔥 熱度</h4>優惠加碼後品牌字搜尋回落，建議本週換新素材接住聲量。</div>
   <div class="bubble"><h4>🤖 AI 搜尋</h4>「數位帳戶推薦」仍排第 5，官網 FAQ 本週上線。</div>
   <div class="bubble" style="text-align:center"><b style="color:#8A6630">打開完整儀表板 →</b></div>`;
   $("#modal").classList.add("on");
